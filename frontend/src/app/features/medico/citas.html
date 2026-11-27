@@ -1,0 +1,62 @@
+<div class="encabezado">
+  <div>
+    <h1>{{ esHoy() ? 'Citas de hoy' : 'Citas del día' }}</h1>
+    <p>{{ fecha | date: "EEEE d 'de' MMMM 'de' y" }}</p>
+  </div>
+  <div class="acciones">
+    <button mat-icon-button (click)="mover(-1)" aria-label="Día anterior"><mat-icon>chevron_left</mat-icon></button>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width: 170px">
+      <input matInput [matDatepicker]="dp" [(ngModel)]="fecha" (dateChange)="cargar()" aria-label="Fecha" />
+      <mat-datepicker-toggle matIconSuffix [for]="dp" />
+      <mat-datepicker #dp />
+    </mat-form-field>
+    <button mat-icon-button (click)="mover(1)" aria-label="Día siguiente"><mat-icon>chevron_right</mat-icon></button>
+    @if (!esHoy()) { <button mat-stroked-button (click)="irHoy()">Hoy</button> }
+  </div>
+</div>
+
+@if (citas(); as lista) {
+  <div class="stats">
+    <div class="stat"><div class="stat-icono"><mat-icon>event</mat-icon></div>
+      <div><div class="valor">{{ lista.length }}</div><div class="etiqueta">Citas</div></div></div>
+    <div class="stat"><div class="stat-icono"><mat-icon>schedule</mat-icon></div>
+      <div><div class="valor">{{ contar('PROGRAMADA') + contar('EN_CURSO') }}</div><div class="etiqueta">Por atender</div></div></div>
+    <div class="stat"><div class="stat-icono ok"><mat-icon>task_alt</mat-icon></div>
+      <div><div class="valor">{{ contar('ATENDIDA') }}</div><div class="etiqueta">Atendidas</div></div></div>
+    <div class="stat"><div class="stat-icono alerta"><mat-icon>event_busy</mat-icon></div>
+      <div><div class="valor">{{ contar('CANCELADA') + contar('NO_ASISTIO') }}</div><div class="etiqueta">Canceladas / no asistió</div></div></div>
+  </div>
+
+  <section class="panel">
+    <div class="lista">
+      @for (c of lista; track c.id) {
+        <div class="fila">
+          <div class="hora">{{ c.fechaHora | date: 'HH:mm' }}<small>{{ c.duracionMin }} min</small></div>
+          <div class="fila-principal">
+            <div class="fila-titulo">{{ c.pacienteNombre }} · {{ c.pacienteEdad }} años</div>
+            <div class="fila-sub">{{ c.motivo || 'Sin motivo registrado' }}</div>
+          </div>
+          <app-estado [valor]="c.estado" />
+          <a mat-stroked-button [routerLink]="['/medico/pacientes', c.pacienteId]">Expediente</a>
+          @if (c.evaluacionId) {
+            <a mat-icon-button [routerLink]="['/medico/evaluaciones', c.evaluacionId]" aria-label="Ver evaluación IA">
+              <mat-icon>psychology</mat-icon>
+            </a>
+          }
+          <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Cambiar estado"><mat-icon>more_vert</mat-icon></button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="cambiar(c, 'EN_CURSO')"><mat-icon>play_circle</mat-icon> Iniciar consulta</button>
+            <button mat-menu-item (click)="cambiar(c, 'ATENDIDA')"><mat-icon>task_alt</mat-icon> Marcar atendida</button>
+            <button mat-menu-item (click)="cambiar(c, 'NO_ASISTIO')"><mat-icon>person_off</mat-icon> No asistió</button>
+            <button mat-menu-item (click)="cambiar(c, 'CANCELADA')"><mat-icon>cancel</mat-icon> Cancelar</button>
+            <button mat-menu-item (click)="cambiar(c, 'PROGRAMADA')"><mat-icon>undo</mat-icon> Volver a programada</button>
+          </mat-menu>
+        </div>
+      } @empty {
+        <div class="vacio"><mat-icon>event_available</mat-icon><p>No hay citas para este día.</p></div>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

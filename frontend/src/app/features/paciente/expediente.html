@@ -1,0 +1,103 @@
+@if (expediente(); as e) {
+  <div class="encabezado">
+    <div>
+      <h1>Mi expediente médico</h1>
+      <p>Información que verán los médicos que atienden tu caso.</p>
+    </div>
+    @if (!editando()) {
+      <button mat-flat-button (click)="editar()"><mat-icon>edit</mat-icon> Actualizar información</button>
+    }
+  </div>
+
+  <div class="rejilla-2">
+    <div class="pila">
+      <section class="panel">
+        <h2><mat-icon>person</mat-icon> Datos generales</h2>
+        <div class="ficha">
+          <div class="dato"><div class="dato-etiqueta">Nombre</div><div class="dato-valor">{{ e.nombre }}</div></div>
+          <div class="dato"><div class="dato-etiqueta">Edad</div><div class="dato-valor">{{ e.edad }} años</div></div>
+          <div class="dato"><div class="dato-etiqueta">Fecha de nacimiento</div><div class="dato-valor">{{ e.fechaNacimiento | date: 'd MMMM y' }}</div></div>
+          <div class="dato"><div class="dato-etiqueta">Sexo</div><div class="dato-valor">{{ e.sexo || '—' }}</div></div>
+          <div class="dato"><div class="dato-etiqueta">Correo</div><div class="dato-valor">{{ e.correo || '—' }}</div></div>
+          @if (!editando()) {
+            <div class="dato"><div class="dato-etiqueta">Teléfono</div><div class="dato-valor">{{ e.telefono || '—' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Tipo de sangre</div><div class="dato-valor">{{ e.tipoSangre || '—' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Contacto de emergencia</div><div class="dato-valor">{{ e.contactoEmergencia || '—' }}</div></div>
+          }
+        </div>
+      </section>
+
+      @if (editando()) {
+        <section class="panel">
+          <h2><mat-icon>edit_note</mat-icon> Actualizar información</h2>
+          <form [formGroup]="form" (ngSubmit)="guardar()">
+            <div class="rejilla">
+              <mat-form-field appearance="outline">
+                <mat-label>Teléfono</mat-label>
+                <input matInput formControlName="telefono" inputmode="tel" />
+                <mat-error>Teléfono no válido</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Tipo de sangre</mat-label>
+                <mat-select formControlName="tipoSangre">
+                  <mat-option [value]="null">No sé</mat-option>
+                  @for (t of tiposSangre; track t) { <mat-option [value]="t">{{ t }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="ancho">
+              <mat-label>Contacto de emergencia (nombre y teléfono)</mat-label>
+              <input matInput formControlName="contactoEmergencia" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="ancho">
+              <mat-label>Antecedentes médicos</mat-label>
+              <textarea matInput rows="3" formControlName="antecedentes"
+                        placeholder="Enfermedades, cirugías, hospitalizaciones..."></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="ancho">
+              <mat-label>Alergias</mat-label>
+              <textarea matInput rows="2" formControlName="alergias" placeholder="Medicamentos, alimentos..."></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="ancho">
+              <mat-label>Medicamentos actuales</mat-label>
+              <textarea matInput rows="2" formControlName="medicamentos" placeholder="Nombre y frecuencia"></textarea>
+            </mat-form-field>
+            <div class="acciones">
+              <button mat-flat-button type="submit" [disabled]="guardando()">Guardar cambios</button>
+              <button mat-button type="button" (click)="editando.set(false)">Cancelar</button>
+            </div>
+          </form>
+        </section>
+      } @else {
+        <section class="panel">
+          <h2><mat-icon>medical_information</mat-icon> Historia clínica</h2>
+          <div class="pila">
+            <div class="dato"><div class="dato-etiqueta">Antecedentes</div><div class="dato-valor">{{ e.antecedentes || 'Sin registrar' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Alergias</div><div class="dato-valor">{{ e.alergias || 'Sin registrar' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Medicamentos actuales</div><div class="dato-valor">{{ e.medicamentos || 'Sin registrar' }}</div></div>
+          </div>
+        </section>
+      }
+    </div>
+
+    <section class="panel">
+      <h2><mat-icon>event_note</mat-icon> Historial de citas</h2>
+      <div class="lista">
+        @for (c of citas(); track c.id) {
+          <div class="fila">
+            <div class="hora">{{ c.fechaHora | date: 'd' }}<small>{{ c.fechaHora | date: 'MMM yy' }}</small></div>
+            <div class="fila-principal">
+              <div class="fila-titulo">{{ c.medicoNombre }}</div>
+              <div class="fila-sub">{{ c.fechaHora | date: 'HH:mm' }} · {{ c.motivo }}</div>
+            </div>
+            <app-estado [valor]="c.estado" />
+          </div>
+        } @empty {
+          <div class="vacio"><mat-icon>event_busy</mat-icon><p>Sin citas registradas.</p></div>
+        }
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

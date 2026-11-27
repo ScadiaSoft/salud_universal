@@ -1,0 +1,37 @@
+<div class="encabezado">
+  <div>
+    <h1>Seguimiento de pacientes</h1>
+    <p>Pacientes que has atendido, revisado o con citas contigo.</p>
+  </div>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" style="min-width: 280px">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Buscar por nombre" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+  </mat-form-field>
+</div>
+
+@if (pacientes()) {
+  <section class="panel">
+    <div class="lista">
+      @for (p of filtrados(); track p.id) {
+        <a class="fila clic" [routerLink]="['/medico/pacientes', p.id]">
+          <span class="avatar">{{ p.nombre[0] }}</span>
+          <div class="fila-principal">
+            <div class="fila-titulo">{{ p.nombre }}</div>
+            <div class="fila-sub">
+              {{ p.edad }} años{{ p.sexo ? ' · ' + p.sexo : '' }}
+              @if (p.ultimoSeguimiento) { · Último seguimiento {{ p.ultimoSeguimiento | date: 'd MMM' }} }
+              @if (p.proximaCita) { · Próxima cita {{ p.proximaCita | date: 'd MMM, HH:mm' }} }
+            </div>
+          </div>
+          @if (p.estadoPaciente) { <app-estado [valor]="p.estadoPaciente" /> }
+          @if (p.ultimaUrgencia) { <app-urgencia [nivel]="p.ultimaUrgencia" /> }
+          <mat-icon class="suave">chevron_right</mat-icon>
+        </a>
+      } @empty {
+        <div class="vacio"><mat-icon>groups</mat-icon><p>No hay pacientes que coincidan.</p></div>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

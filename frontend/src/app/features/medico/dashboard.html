@@ -1,0 +1,71 @@
+@if (datos(); as d) {
+  <div class="encabezado">
+    <div>
+      <h1>Hola, {{ d.nombre }}</h1>
+      <p>{{ d.especialidad }} · {{ hoy | date: "EEEE d 'de' MMMM" }}</p>
+    </div>
+    <div class="acciones">
+      <a mat-stroked-button routerLink="/medico/citas"><mat-icon>event</mat-icon> Agenda de hoy</a>
+      <a mat-flat-button routerLink="/medico/evaluaciones"><mat-icon>psychology</mat-icon> Revisar evaluaciones</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icono"><mat-icon>event</mat-icon></div>
+      <div><div class="valor">{{ d.citasPendientesHoy }}/{{ d.citasHoy }}</div><div class="etiqueta">Citas pendientes hoy</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icono"><mat-icon>psychology</mat-icon></div>
+      <div><div class="valor">{{ d.evaluacionesPendientes }}</div><div class="etiqueta">Evaluaciones por revisar</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icono" [class.alerta]="d.urgentesPendientes > 0"><mat-icon>priority_high</mat-icon></div>
+      <div><div class="valor">{{ d.urgentesPendientes }}</div><div class="etiqueta">Prioridad alta o urgente</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icono ok"><mat-icon>groups</mat-icon></div>
+      <div><div class="valor">{{ d.pacientesEnSeguimiento }}</div><div class="etiqueta">Pacientes en seguimiento</div></div>
+    </div>
+  </div>
+
+  <div class="rejilla-2">
+    <section class="panel">
+      <h2><mat-icon>psychology</mat-icon> Evaluaciones de la IA por prioridad</h2>
+      <div class="lista">
+        @for (e of d.evaluacionesPrioritarias; track e.id) {
+          <a class="fila clic" [routerLink]="['/medico/evaluaciones', e.id]">
+            <app-urgencia [nivel]="e.urgencia" />
+            <div class="fila-principal">
+              <div class="fila-titulo">{{ e.pacienteNombre }} · {{ e.pacienteEdad }} años</div>
+              <div class="fila-sub">{{ e.motivo }}</div>
+            </div>
+            <span class="suave">{{ e.finalizadoEn | date: 'HH:mm' }}</span>
+          </a>
+        } @empty {
+          <div class="vacio"><mat-icon>task_alt</mat-icon><p>No hay evaluaciones pendientes.</p></div>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><mat-icon>schedule</mat-icon> Próximas citas de hoy</h2>
+      <div class="lista">
+        @for (c of d.proximasCitas; track c.id) {
+          <a class="fila clic" [routerLink]="['/medico/pacientes', c.pacienteId]">
+            <div class="hora">{{ c.fechaHora | date: 'HH:mm' }}</div>
+            <div class="fila-principal">
+              <div class="fila-titulo">{{ c.pacienteNombre }}</div>
+              <div class="fila-sub">{{ c.motivo }}</div>
+            </div>
+            <app-estado [valor]="c.estado" />
+          </a>
+        } @empty {
+          <div class="vacio"><mat-icon>event_available</mat-icon><p>No quedan citas por atender hoy.</p></div>
+        }
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

@@ -1,0 +1,77 @@
+<div class="encabezado">
+  <div>
+    <h1>Médicos del departamento</h1>
+    <p>Da de alta médicos y controla su acceso a la plataforma.</p>
+  </div>
+  <button mat-flat-button (click)="alta()"><mat-icon>person_add</mat-icon> Dar de alta médico</button>
+</div>
+
+@if (resumen(); as r) {
+  <div class="stats">
+    <div class="stat"><div class="stat-icono"><mat-icon>badge</mat-icon></div>
+      <div><div class="valor">{{ r.totalMedicos }}</div><div class="etiqueta">Médicos registrados</div></div></div>
+    <div class="stat"><div class="stat-icono ok"><mat-icon>verified_user</mat-icon></div>
+      <div><div class="valor">{{ r.medicosActivos }}</div><div class="etiqueta">Con acceso activo</div></div></div>
+    <div class="stat"><div class="stat-icono"><mat-icon>history</mat-icon></div>
+      <div><div class="valor">{{ r.accionesHoy }}</div><div class="etiqueta">Acciones registradas hoy</div></div></div>
+    <div class="stat"><div class="stat-icono" [class.alerta]="r.evaluacionesPendientes > 0"><mat-icon>psychology</mat-icon></div>
+      <div><div class="valor">{{ r.evaluacionesPendientes }}</div><div class="etiqueta">Evaluaciones sin revisar</div></div></div>
+  </div>
+}
+
+<section class="panel">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" style="min-width: 300px; margin-bottom: 8px">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Buscar por nombre, especialidad o cédula" [value]="busqueda()"
+           (input)="busqueda.set($any($event.target).value)" />
+  </mat-form-field>
+
+  @if (medicos()) {
+    <div class="tabla-contenedor">
+      <table mat-table [dataSource]="filtrados()">
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Médico</th>
+          <td mat-cell *matCellDef="let m"><strong>{{ m.nombre }}</strong><br /><span class="suave">{{ m.correo }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="especialidad">
+          <th mat-header-cell *matHeaderCellDef>Especialidad</th>
+          <td mat-cell *matCellDef="let m">{{ m.especialidad }}<br /><span class="suave">{{ m.consultorio }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="cedula">
+          <th mat-header-cell *matHeaderCellDef>Cédula</th>
+          <td mat-cell *matCellDef="let m">{{ m.cedulaProfesional }}</td>
+        </ng-container>
+        <ng-container matColumnDef="contacto">
+          <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+          <td mat-cell *matCellDef="let m">{{ m.telefono || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acceso">
+          <th mat-header-cell *matHeaderCellDef>Último acceso</th>
+          <td mat-cell *matCellDef="let m">{{ m.ultimoAcceso ? (m.ultimoAcceso | date: 'd MMM, HH:mm') : 'Nunca' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef>Acceso</th>
+          <td mat-cell *matCellDef="let m">
+            <mat-slide-toggle [checked]="m.activo" (change)="cambiarActivo(m, $event.checked)"
+                              [attr.aria-label]="'Acceso de ' + m.nombre">{{ m.activo ? 'Activo' : 'Inactivo' }}</mat-slide-toggle>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let m">
+            <a mat-icon-button routerLink="/jefe/bitacora" [queryParams]="{ medico: m.id }" matTooltip="Ver bitácora">
+              <mat-icon>history</mat-icon>
+            </a>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+      </table>
+      @if (!filtrados().length) {
+        <div class="vacio"><mat-icon>badge</mat-icon><p>No hay médicos que coincidan.</p></div>
+      }
+    </div>
+  } @else {
+    <div class="cargando"><mat-spinner diameter="40" /></div>
+  }
+</section>

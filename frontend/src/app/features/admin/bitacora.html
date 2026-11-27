@@ -1,0 +1,67 @@
+<div class="encabezado">
+  <div>
+    <h1>Bitácora de médicos</h1>
+    <p>Registro de accesos a expedientes, revisiones de la IA, seguimientos y citas.</p>
+  </div>
+  <button mat-stroked-button (click)="exportarCsv()" [disabled]="!registros()?.length">
+    <mat-icon>download</mat-icon> Exportar CSV
+  </button>
+</div>
+
+<section class="panel">
+  <form [formGroup]="filtros" (ngSubmit)="buscar()" class="rejilla" style="align-items: start">
+    <mat-form-field appearance="outline">
+      <mat-label>Médico</mat-label>
+      <mat-select formControlName="medicoId">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (m of medicos(); track m.id) { <mat-option [value]="m.id">{{ m.nombre }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Acción</mat-label>
+      <mat-select formControlName="accion">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (a of acciones; track a) { <mat-option [value]="a">{{ a | etiqueta }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Periodo</mat-label>
+      <mat-date-range-input [rangePicker]="rango">
+        <input matStartDate formControlName="desde" placeholder="Desde" />
+        <input matEndDate formControlName="hasta" placeholder="Hasta" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="rango" />
+      <mat-date-range-picker #rango />
+    </mat-form-field>
+    <button mat-flat-button type="submit" style="height: 56px"><mat-icon>filter_list</mat-icon> Filtrar</button>
+  </form>
+
+  @if (registros(); as r) {
+    <p class="suave">{{ r.length }} registro(s){{ r.length === 500 ? ' (se muestran los 500 más recientes)' : '' }}</p>
+    <div class="tabla-contenedor">
+      <table mat-table [dataSource]="r">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+          <td mat-cell *matCellDef="let x">{{ x.fecha | date: 'd MMM y, HH:mm:ss' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="medico">
+          <th mat-header-cell *matHeaderCellDef>Médico</th>
+          <td mat-cell *matCellDef="let x">{{ x.nombre }}</td>
+        </ng-container>
+        <ng-container matColumnDef="accion">
+          <th mat-header-cell *matHeaderCellDef>Acción</th>
+          <td mat-cell *matCellDef="let x"><span class="chip">{{ x.accion | etiqueta }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="detalle">
+          <th mat-header-cell *matHeaderCellDef>Detalle</th>
+          <td mat-cell *matCellDef="let x">{{ x.detalle || '—' }} <span class="suave">· {{ x.entidad }} #{{ x.entidadId }}</span></td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+      </table>
+      @if (!r.length) { <div class="vacio"><mat-icon>history</mat-icon><p>Sin actividad en el periodo.</p></div> }
+    </div>
+  } @else {
+    <div class="cargando"><mat-spinner diameter="40" /></div>
+  }
+</section>

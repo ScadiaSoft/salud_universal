@@ -1,0 +1,83 @@
+<a mat-button routerLink="/paciente/resultados"><mat-icon>arrow_back</mat-icon> Resultados</a>
+
+@if (detalle(); as d) {
+  <div class="encabezado mt">
+    <div>
+      <h1>{{ d.resumen.motivo || 'Evaluación' }}</h1>
+      <p>{{ d.resumen.creadoEn | date: "d 'de' MMMM y, HH:mm" }}</p>
+    </div>
+    <div class="acciones">
+      <app-estado [valor]="d.resumen.estado" />
+      <app-urgencia [nivel]="d.resumen.urgencia" />
+    </div>
+  </div>
+
+  @if (d.resumen.alarmaActivada) {
+    <div class="aviso peligro" style="margin-bottom: 16px">
+      <mat-icon>emergency</mat-icon>
+      <span>Se detectaron signos de alarma. Si no has recibido atención, llama al 911 o acude a urgencias.</span>
+    </div>
+  }
+
+  <div class="rejilla-2">
+    <div class="pila">
+      <section class="panel">
+        <h2><mat-icon>stethoscope</mat-icon> Revisión médica</h2>
+        @for (r of d.revisiones; track r.id) {
+          <div class="evento-cabecera"><strong>{{ r.medicoNombre }}</strong>
+            <span class="evento-fecha">{{ r.creadoEn | date: 'd MMM y, HH:mm' }}</span></div>
+          <p style="white-space: pre-line">{{ r.nota }}</p>
+        } @empty {
+          <div class="aviso">
+            <mat-icon>hourglass_top</mat-icon>
+            <span>Tu evaluación está en espera de revisión por un médico. Te avisaremos aquí cuando tenga respuesta.</span>
+          </div>
+        }
+      </section>
+
+      <section class="panel">
+        <h2><mat-icon>summarize</mat-icon> Lo que nos contaste</h2>
+        @if (d.resultadoIa.sintomas?.length) {
+          <div class="etiquetas" style="margin-bottom: 12px">
+            @for (s of d.resultadoIa.sintomas; track s) { <span class="chip">{{ s }}</span> }
+          </div>
+        }
+        <p>{{ d.resultadoIa.resumen || 'Sin resumen' }}</p>
+        <mat-accordion>
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title>Ver conversación con el asistente</mat-panel-title></mat-expansion-panel-header>
+            <div class="pila">
+              @for (m of d.mensajes; track m.id) {
+                <div class="burbuja" [class.ia]="m.autor === 'IA'" [class.paciente]="m.autor === 'PACIENTE'">{{ m.contenido }}</div>
+              }
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </section>
+    </div>
+
+    <div class="pila">
+      @if (d.resultadoIa.recomendaciones?.length) {
+        <section class="panel">
+          <h2><mat-icon>tips_and_updates</mat-icon> Recomendaciones generales</h2>
+          <ul class="lista-puntos">
+            @for (r of d.resultadoIa.recomendaciones; track r) { <li>{{ r }}</li> }
+          </ul>
+        </section>
+      }
+      @if (d.resultadoIa.signosAlarma?.length) {
+        <section class="panel">
+          <h2><mat-icon>warning</mat-icon> Acude a urgencias si presentas</h2>
+          <ul class="lista-puntos">
+            @for (s of d.resultadoIa.signosAlarma; track s) { <li>{{ s }}</li> }
+          </ul>
+        </section>
+      }
+      <p class="suave" style="font-size: 12px">
+        Esta pre-evaluación fue generada automáticamente y no es un diagnóstico. Sigue las indicaciones de tu médico.
+      </p>
+    </div>
+  </div>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

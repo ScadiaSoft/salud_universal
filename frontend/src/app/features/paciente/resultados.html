@@ -1,0 +1,58 @@
+<div class="encabezado">
+  <div>
+    <h1>Resultados y seguimiento</h1>
+    <p>Consulta tus evaluaciones, la revisión de tu médico y tus indicaciones.</p>
+  </div>
+  <a mat-flat-button routerLink="/paciente/asistente"><mat-icon>add</mat-icon> Nueva evaluación</a>
+</div>
+
+<mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
+  <mat-tab label="Evaluaciones">
+    <section class="panel mt">
+      <div class="lista">
+        @for (e of evaluaciones(); track e.id) {
+          <a class="fila clic" [routerLink]="['/paciente/resultados', e.id]">
+            <div class="hora">{{ e.creadoEn | date: 'd' }}<small>{{ e.creadoEn | date: 'MMM yy' }}</small></div>
+            <div class="fila-principal">
+              <div class="fila-titulo">{{ e.motivo || 'Evaluación' }}</div>
+              <div class="fila-sub">
+                {{ e.estado | etiqueta }}{{ e.medicoNombre ? ' · ' + e.medicoNombre : '' }}
+              </div>
+            </div>
+            <app-urgencia [nivel]="e.urgencia" />
+            <mat-icon class="suave">chevron_right</mat-icon>
+          </a>
+        } @empty {
+          <div class="vacio"><mat-icon>assignment</mat-icon><p>Todavía no tienes evaluaciones.</p></div>
+        }
+      </div>
+    </section>
+  </mat-tab>
+
+  <mat-tab label="Seguimiento médico">
+    <section class="panel mt">
+      @if (seguimientos().length) {
+        <div class="linea-tiempo">
+          @for (s of seguimientos(); track s.id) {
+            <div class="evento">
+              <div class="evento-cabecera">
+                <strong>{{ s.medicoNombre }}</strong>
+                @if (s.estadoPaciente) { <app-estado [valor]="s.estadoPaciente" /> }
+                <span class="evento-fecha">{{ s.creadoEn | date: 'd MMM y, HH:mm' }}</span>
+              </div>
+              <p>{{ s.nota }}</p>
+              @if (s.indicaciones) {
+                <div class="aviso"><mat-icon>medication</mat-icon><span>{{ s.indicaciones }}</span></div>
+              }
+              @if (s.proximaRevision) {
+                <p class="suave">Próxima revisión: {{ s.proximaRevision | date: 'd MMMM y' }}</p>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="vacio"><mat-icon>monitor_heart</mat-icon><p>Tu médico aún no registra notas de seguimiento.</p></div>
+      }
+    </section>
+  </mat-tab>
+</mat-tab-group>

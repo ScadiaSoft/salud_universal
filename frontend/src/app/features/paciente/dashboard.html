@@ -1,0 +1,108 @@
+@if (datos(); as d) {
+  <div class="encabezado">
+    <div>
+      <h1>{{ saludo() }}, {{ primerNombre(d.nombre) }}</h1>
+      <p>Este es el resumen de tu atención en Salud Universal.</p>
+    </div>
+    <div class="acciones">
+      <a mat-flat-button routerLink="/paciente/asistente">
+        <mat-icon>forum</mat-icon> {{ d.tieneChatActivo ? 'Continuar con el asistente' : '¿Cómo te sientes hoy?' }}
+      </a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icono"><mat-icon>assignment</mat-icon></div>
+      <div><div class="valor">{{ d.totalEvaluaciones }}</div><div class="etiqueta">Evaluaciones realizadas</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icono"><mat-icon>hourglass_top</mat-icon></div>
+      <div><div class="valor">{{ d.enRevision }}</div><div class="etiqueta">En revisión médica</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icono ok"><mat-icon>event_available</mat-icon></div>
+      <div>
+        <div class="valor">{{ d.proximaCita ? (d.proximaCita.fechaHora | date: 'd MMM') : '—' }}</div>
+        <div class="etiqueta">Próxima cita</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rejilla-2">
+    <div class="pila">
+      <section class="panel">
+        <h2><mat-icon>event</mat-icon> Próxima cita</h2>
+        @if (d.proximaCita; as c) {
+          <div class="fila">
+            <div class="hora">{{ c.fechaHora | date: 'HH:mm' }}<small>{{ c.fechaHora | date: 'EEE d MMM' }}</small></div>
+            <div class="fila-principal">
+              <div class="fila-titulo">{{ c.medicoNombre }}</div>
+              <div class="fila-sub">{{ c.especialidad }}{{ c.consultorio ? ' · ' + c.consultorio : '' }}</div>
+              <div class="fila-sub">{{ c.motivo }}</div>
+            </div>
+            <app-estado [valor]="c.estado" />
+          </div>
+        } @else {
+          <div class="vacio"><mat-icon>event_busy</mat-icon><p>No tienes citas programadas.</p></div>
+        }
+      </section>
+
+      <section class="panel">
+        <h2><mat-icon>assignment</mat-icon> Evaluaciones recientes</h2>
+        <div class="lista">
+          @for (e of d.evaluacionesRecientes; track e.id) {
+            <a class="fila clic" [routerLink]="['/paciente/resultados', e.id]">
+              <div class="fila-principal">
+                <div class="fila-titulo">{{ e.motivo || 'Evaluación' }}</div>
+                <div class="fila-sub">{{ e.creadoEn | date: 'd MMM y, HH:mm' }} · {{ e.estado | etiqueta }}</div>
+              </div>
+              <app-urgencia [nivel]="e.urgencia" />
+            </a>
+          } @empty {
+            <div class="vacio">
+              <mat-icon>forum</mat-icon>
+              <p>Aún no tienes evaluaciones. Cuéntale al asistente cómo te sientes.</p>
+            </div>
+          }
+        </div>
+        <a mat-button routerLink="/paciente/resultados" class="mt">Ver todos los resultados</a>
+      </section>
+    </div>
+
+    <div class="pila">
+      <section class="panel">
+        <h2><mat-icon>monitor_heart</mat-icon> Indicaciones de tu médico</h2>
+        @if (d.ultimoSeguimiento; as s) {
+          <div class="evento-cabecera">
+            <strong>{{ s.medicoNombre }}</strong>
+            @if (s.estadoPaciente) { <app-estado [valor]="s.estadoPaciente" /> }
+          </div>
+          <p class="suave">{{ s.creadoEn | date: 'd MMM y' }}</p>
+          <p>{{ s.nota }}</p>
+          @if (s.indicaciones) {
+            <div class="aviso mt"><mat-icon>medication</mat-icon><span>{{ s.indicaciones }}</span></div>
+          }
+          @if (s.proximaRevision) {
+            <p class="mt"><strong>Próxima revisión:</strong> {{ s.proximaRevision | date: 'd MMMM y' }}</p>
+          }
+        } @else {
+          <div class="vacio"><mat-icon>monitor_heart</mat-icon><p>Aquí verás las indicaciones de seguimiento.</p></div>
+        }
+      </section>
+
+      <section class="panel">
+        <h2><mat-icon>tips_and_updates</mat-icon> Mantén tu expediente al día</h2>
+        <p class="suave">Tus alergias y medicamentos ayudan al médico a evaluarte con seguridad.</p>
+        <a mat-stroked-button routerLink="/paciente/expediente"><mat-icon>folder_shared</mat-icon> Revisar expediente</a>
+      </section>
+
+      <div class="aviso peligro">
+        <mat-icon>emergency</mat-icon>
+        <span>Si tienes dolor en el pecho, dificultad para respirar o una emergencia, llama al <strong>911</strong>.</span>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

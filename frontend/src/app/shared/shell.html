@@ -1,0 +1,49 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav #nav class="shell-nav" [mode]="movil() ? 'over' : 'side'" [opened]="!movil()">
+    <div class="marca">
+      <mat-icon class="marca-icono">health_and_safety</mat-icon>
+      <div>
+        <strong>Salud Universal</strong>
+        <small>{{ rolTexto() }}</small>
+      </div>
+    </div>
+    <mat-nav-list>
+      @for (item of menu(); track item.ruta) {
+        <a mat-list-item [routerLink]="item.ruta" routerLinkActive="activo" #rla="routerLinkActive"
+           [activated]="rla.isActive" (click)="movil() && nav.close()">
+          <mat-icon matListItemIcon>{{ item.icono }}</mat-icon>
+          <span matListItemTitle>{{ item.texto }}</span>
+        </a>
+      }
+    </mat-nav-list>
+    <div class="nav-pie">
+      @if (usuario()?.rol === 'PACIENTE') {
+        <p class="aviso-emergencia">
+          <mat-icon>emergency</mat-icon>
+          ¿Emergencia? Llama al <strong>911</strong>
+        </p>
+      }
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="shell-barra">
+      @if (movil()) {
+        <button mat-icon-button (click)="nav.toggle()" aria-label="Abrir menú"><mat-icon>menu</mat-icon></button>
+      }
+      <span class="espacio"></span>
+      <div class="usuario">
+        <span class="avatar">{{ iniciales() }}</span>
+        @if (!movil()) {
+          <span class="usuario-nombre">{{ usuario()?.nombre }}</span>
+        }
+      </div>
+      <button mat-icon-button matTooltip="Cerrar sesión" (click)="salir()" aria-label="Cerrar sesión">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+    <main class="contenido">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,40 @@
+<div class="encabezado">
+  <div>
+    <h1>Evaluaciones de la IA</h1>
+    <p>Pre-evaluaciones enviadas por los pacientes. Las más urgentes aparecen primero.</p>
+  </div>
+  <mat-button-toggle-group [value]="filtro()" (change)="cambiarFiltro($event.value)" aria-label="Filtro">
+    <mat-button-toggle value="pendientes">Por revisar</mat-button-toggle>
+    <mat-button-toggle value="revisadas">Revisadas por mí</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (lista(); as l) {
+  <section class="panel">
+    <div class="lista">
+      @for (e of l; track e.id) {
+        <a class="fila clic" [routerLink]="['/medico/evaluaciones', e.id]">
+          <app-urgencia [nivel]="e.urgencia" />
+          <div class="fila-principal">
+            <div class="fila-titulo">
+              {{ e.pacienteNombre }} · {{ e.pacienteEdad }} años
+              @if (e.alarmaActivada) { <span class="chip u-URGENTE">Signos de alarma</span> }
+            </div>
+            <div class="fila-sub">{{ e.motivo }}</div>
+            @if (e.resumen) { <div class="fila-sub">{{ e.resumen }}</div> }
+          </div>
+          @if (filtro() === 'revisadas') { <app-estado [valor]="e.estado" /> }
+          <span class="suave">{{ (e.finalizadoEn || e.creadoEn) | date: 'd MMM, HH:mm' }}</span>
+          <mat-icon class="suave">chevron_right</mat-icon>
+        </a>
+      } @empty {
+        <div class="vacio">
+          <mat-icon>task_alt</mat-icon>
+          <p>{{ filtro() === 'pendientes' ? 'No hay evaluaciones por revisar.' : 'Aún no has revisado evaluaciones.' }}</p>
+        </div>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

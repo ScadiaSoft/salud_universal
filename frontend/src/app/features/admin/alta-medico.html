@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>Dar de alta a un médico</h2>
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="ancho">
+      <mat-label>Nombre completo</mat-label>
+      <input matInput formControlName="nombre" placeholder="Dra. Nombre Apellido" />
+      <mat-error>Obligatorio</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="ancho">
+      <mat-label>Correo institucional</mat-label>
+      <input matInput type="email" formControlName="correo" />
+      <mat-error>Correo no válido</mat-error>
+    </mat-form-field>
+    <div class="rejilla">
+      <mat-form-field appearance="outline">
+        <mat-label>Especialidad</mat-label>
+        <mat-select formControlName="especialidad">
+          @for (e of especialidades; track e) { <mat-option [value]="e">{{ e }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cédula profesional</mat-label>
+        <input matInput formControlName="cedulaProfesional" inputmode="numeric" maxlength="8" />
+        <mat-error>7 u 8 dígitos</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono" inputmode="tel" />
+        <mat-error>Teléfono no válido</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Consultorio</mat-label>
+        <input matInput formControlName="consultorio" />
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" class="ancho">
+      <mat-label>Contraseña temporal</mat-label>
+      <input matInput formControlName="passwordTemporal" />
+      <button mat-icon-button matSuffix type="button" (click)="regenerar()" aria-label="Generar otra">
+        <mat-icon>autorenew</mat-icon>
+      </button>
+      <mat-hint>Compártela con el médico por un medio seguro.</mat-hint>
+    </mat-form-field>
+    @if (error()) { <p class="error-form mt" role="alert">{{ error() }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="enviando()">Dar de alta</button>
+  </mat-dialog-actions>
+</form>

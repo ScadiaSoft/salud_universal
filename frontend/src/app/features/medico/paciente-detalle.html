@@ -1,0 +1,128 @@
+<a mat-button routerLink="/medico/pacientes"><mat-icon>arrow_back</mat-icon> Pacientes</a>
+
+@if (datos(); as d) {
+  <div class="encabezado mt">
+    <div>
+      <h1>{{ d.expediente.nombre }}</h1>
+      <p>{{ d.expediente.edad }} años · {{ d.expediente.sexo || 'Sexo no registrado' }} · Sangre {{ d.expediente.tipoSangre || '—' }}</p>
+    </div>
+  </div>
+
+  <div class="rejilla-2">
+    <div class="pila">
+      <section class="panel">
+        <h2><mat-icon>add_notes</mat-icon> Registrar seguimiento</h2>
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <div class="dato-etiqueta" style="margin-bottom: 6px">Evolución del paciente</div>
+          <mat-button-toggle-group formControlName="estadoPaciente" style="margin-bottom: 14px">
+            <mat-button-toggle value="MEJORA">Mejora</mat-button-toggle>
+            <mat-button-toggle value="ESTABLE">Estable</mat-button-toggle>
+            <mat-button-toggle value="EMPEORA">Empeora</mat-button-toggle>
+          </mat-button-toggle-group>
+          <mat-form-field appearance="outline" class="ancho">
+            <mat-label>Nota de evolución</mat-label>
+            <textarea matInput rows="4" formControlName="nota"></textarea>
+            <mat-error>La nota es obligatoria</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ancho">
+            <mat-label>Indicaciones para el paciente</mat-label>
+            <textarea matInput rows="3" formControlName="indicaciones" placeholder="Tratamiento, cuidados, estudios..."></textarea>
+            <mat-hint>El paciente verá estas indicaciones.</mat-hint>
+          </mat-form-field>
+          <div class="rejilla mt">
+            <mat-form-field appearance="outline">
+              <mat-label>Próxima revisión</mat-label>
+              <input matInput [matDatepicker]="dp" formControlName="proximaRevision" [min]="manana" />
+              <mat-datepicker-toggle matIconSuffix [for]="dp" />
+              <mat-datepicker #dp />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Relacionado con evaluación</mat-label>
+              <mat-select formControlName="evaluacionId">
+                <mat-option [value]="null">Ninguna</mat-option>
+                @for (e of d.evaluaciones; track e.id) {
+                  <mat-option [value]="e.id">{{ e.creadoEn | date: 'd MMM' }} · {{ e.motivo }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <button mat-flat-button type="submit" [disabled]="guardando()">Guardar seguimiento</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2><mat-icon>timeline</mat-icon> Línea de seguimiento</h2>
+        @if (d.seguimientos.length) {
+          <div class="linea-tiempo">
+            @for (s of d.seguimientos; track s.id) {
+              <div class="evento">
+                <div class="evento-cabecera">
+                  <strong>{{ s.medicoNombre }}</strong>
+                  @if (s.estadoPaciente) { <app-estado [valor]="s.estadoPaciente" /> }
+                  <span class="evento-fecha">{{ s.creadoEn | date: 'd MMM y, HH:mm' }}</span>
+                </div>
+                <p>{{ s.nota }}</p>
+                @if (s.indicaciones) { <p class="suave"><strong>Indicaciones:</strong> {{ s.indicaciones }}</p> }
+                @if (s.proximaRevision) { <p class="suave">Próxima revisión: {{ s.proximaRevision | date: 'd MMM y' }}</p> }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="vacio"><mat-icon>timeline</mat-icon><p>Sin notas de seguimiento todavía.</p></div>
+        }
+      </section>
+    </div>
+
+    <div class="pila">
+      <section class="panel">
+        <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
+          <mat-tab label="Expediente">
+            <div class="pila mt">
+              <div class="ficha">
+                <div class="dato"><div class="dato-etiqueta">Nacimiento</div><div class="dato-valor">{{ d.expediente.fechaNacimiento | date: 'd MMM y' }}</div></div>
+                <div class="dato"><div class="dato-etiqueta">Teléfono</div><div class="dato-valor">{{ d.expediente.telefono || '—' }}</div></div>
+              </div>
+              <div class="dato"><div class="dato-etiqueta">Contacto de emergencia</div><div class="dato-valor">{{ d.expediente.contactoEmergencia || '—' }}</div></div>
+              <div class="dato"><div class="dato-etiqueta">Alergias</div><div class="dato-valor">{{ d.expediente.alergias || 'Sin registrar' }}</div></div>
+              <div class="dato"><div class="dato-etiqueta">Medicamentos</div><div class="dato-valor">{{ d.expediente.medicamentos || 'Sin registrar' }}</div></div>
+              <div class="dato"><div class="dato-etiqueta">Antecedentes</div><div class="dato-valor">{{ d.expediente.antecedentes || 'Sin registrar' }}</div></div>
+            </div>
+          </mat-tab>
+          <mat-tab label="Evaluaciones ({{ d.evaluaciones.length }})">
+            <div class="lista mt">
+              @for (e of d.evaluaciones; track e.id) {
+                <a class="fila clic" [routerLink]="['/medico/evaluaciones', e.id]">
+                  <div class="fila-principal">
+                    <div class="fila-titulo">{{ e.motivo }}</div>
+                    <div class="fila-sub">{{ e.creadoEn | date: 'd MMM y' }} · {{ e.estado | etiqueta }}</div>
+                  </div>
+                  <app-urgencia [nivel]="e.urgencia" />
+                </a>
+              } @empty { <div class="vacio"><p>Sin evaluaciones.</p></div> }
+            </div>
+          </mat-tab>
+          <mat-tab label="Citas ({{ d.citas.length }})">
+            <div class="lista mt">
+              @for (c of d.citas; track c.id) {
+                <div class="fila">
+                  <div class="fila-principal">
+                    <div class="fila-titulo">{{ c.fechaHora | date: 'd MMM y, HH:mm' }}</div>
+                    <div class="fila-sub">{{ c.medicoNombre }} · {{ c.motivo }}</div>
+                  </div>
+                  <app-estado [valor]="c.estado" />
+                </div>
+              } @empty { <div class="vacio"><p>Sin citas.</p></div> }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </section>
+
+      <section class="panel">
+        <h2><mat-icon>event</mat-icon> Agendar cita</h2>
+        <app-agendar-cita [pacienteId]="d.expediente.id" (agendada)="citaAgendada()" />
+      </section>
+    </div>
+  </div>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

@@ -1,0 +1,143 @@
+<a mat-button routerLink="/medico/evaluaciones"><mat-icon>arrow_back</mat-icon> Evaluaciones</a>
+
+@if (detalle(); as d) {
+  <div class="encabezado mt">
+    <div>
+      <h1>{{ d.resumen.pacienteNombre }}</h1>
+      <p>{{ d.resumen.motivo }} · enviada {{ (d.resumen.finalizadoEn || d.resumen.creadoEn) | date: 'd MMM y, HH:mm' }}</p>
+    </div>
+    <div class="acciones">
+      <app-estado [valor]="d.resumen.estado" />
+      <app-urgencia [nivel]="d.resumen.urgencia" />
+      <a mat-stroked-button [routerLink]="['/medico/pacientes', d.resumen.pacienteId]"><mat-icon>folder_shared</mat-icon> Expediente</a>
+    </div>
+  </div>
+
+  @if (d.resumen.alarmaActivada) {
+    <div class="aviso peligro" style="margin-bottom: 16px">
+      <mat-icon>emergency</mat-icon>
+      <span><strong>Signos de alarma detectados en la conversación.</strong> Se indicó al paciente llamar al 911 o acudir a urgencias. Contáctalo a la brevedad.</span>
+    </div>
+  }
+
+  <div class="rejilla-2">
+    <div class="pila">
+      <section class="panel">
+        <h2><mat-icon>psychology</mat-icon> Evaluación de la IA</h2>
+        <p>{{ d.resultadoIa.resumen }}</p>
+        <div class="ficha mt">
+          <div class="dato">
+            <div class="dato-etiqueta">Síntomas</div>
+            <div class="etiquetas">
+              @for (s of d.resultadoIa.sintomas ?? []; track s) { <span class="chip">{{ s }}</span> } @empty { — }
+            </div>
+          </div>
+          <div class="dato">
+            <div class="dato-etiqueta">Especialidad sugerida</div>
+            <div class="dato-valor">{{ d.resultadoIa.especialidadSugerida || '—' }}</div>
+          </div>
+        </div>
+        <div class="rejilla mt">
+          <div>
+            <div class="dato-etiqueta">Diagnósticos diferenciales a considerar</div>
+            <ul class="lista-puntos">@for (c of d.resultadoIa.posiblesCausas ?? []; track c) { <li>{{ c }}</li> }</ul>
+          </div>
+          <div>
+            <div class="dato-etiqueta">Signos de alarma</div>
+            <ul class="lista-puntos">@for (s of d.resultadoIa.signosAlarma ?? []; track s) { <li>{{ s }}</li> }</ul>
+          </div>
+        </div>
+        <div>
+          <div class="dato-etiqueta mt">Recomendaciones dadas al paciente</div>
+          <ul class="lista-puntos">@for (r of d.resultadoIa.recomendaciones ?? []; track r) { <li>{{ r }}</li> }</ul>
+        </div>
+        <p class="suave mt" style="font-size: 12px">
+          Generado por: {{ d.resultadoIa.motor === 'claude' ? 'modelo de IA' : 'motor de reglas' }}.
+          Material de apoyo; la decisión clínica es del médico.
+        </p>
+      </section>
+
+      <section class="panel">
+        <mat-accordion>
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Conversación completa ({{ d.mensajes.length }} mensajes)</mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="pila">
+              @for (m of d.mensajes; track m.id) {
+                <div class="burbuja" [class.ia]="m.autor === 'IA'" [class.paciente]="m.autor === 'PACIENTE'">
+                  {{ m.contenido }}<time>{{ m.creadoEn | date: 'HH:mm' }}</time>
+                </div>
+              }
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </section>
+    </div>
+
+    <div class="pila">
+      @if (d.paciente; as p) {
+        <section class="panel">
+          <h2><mat-icon>person</mat-icon> Paciente</h2>
+          <div class="ficha">
+            <div class="dato"><div class="dato-etiqueta">Edad</div><div class="dato-valor">{{ p.edad }} años</div></div>
+            <div class="dato"><div class="dato-etiqueta">Sexo</div><div class="dato-valor">{{ p.sexo || '—' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Sangre</div><div class="dato-valor">{{ p.tipoSangre || '—' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Teléfono</div><div class="dato-valor">{{ p.telefono || '—' }}</div></div>
+          </div>
+          <div class="pila mt">
+            <div class="dato"><div class="dato-etiqueta">Alergias</div><div class="dato-valor">{{ p.alergias || 'Sin registrar' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Medicamentos</div><div class="dato-valor">{{ p.medicamentos || 'Sin registrar' }}</div></div>
+            <div class="dato"><div class="dato-etiqueta">Antecedentes</div><div class="dato-valor">{{ p.antecedentes || 'Sin registrar' }}</div></div>
+          </div>
+        </section>
+      }
+
+      <section class="panel">
+        <h2><mat-icon>rate_review</mat-icon> Revisión médica</h2>
+        @for (r of d.revisiones; track r.id) {
+          <div class="evento-cabecera">
+            <strong>{{ r.medicoNombre }}</strong><span class="chip">{{ r.decision | etiqueta }}</span>
+            <span class="evento-fecha">{{ r.creadoEn | date: 'd MMM, HH:mm' }}</span>
+          </div>
+          <p style="white-space: pre-line">{{ r.nota }}</p>
+        }
+        @if (pendiente()) {
+          <form [formGroup]="form" (ngSubmit)="enviarRevision()">
+            <mat-button-toggle-group formControlName="decision" class="ancho" style="margin-bottom: 12px">
+              <mat-button-toggle value="CONFIRMA">Confirmar</mat-button-toggle>
+              <mat-button-toggle value="MODIFICA">Modificar</mat-button-toggle>
+              <mat-button-toggle value="DESCARTA">Descartar</mat-button-toggle>
+            </mat-button-toggle-group>
+            @if (form.controls.decision.value === 'MODIFICA') {
+              <mat-form-field appearance="outline" class="ancho">
+                <mat-label>Urgencia corregida</mat-label>
+                <mat-select formControlName="urgencia">
+                  @for (n of niveles; track n) { <mat-option [value]="n">{{ n | etiqueta }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+            }
+            <mat-form-field appearance="outline" class="ancho">
+              <mat-label>Nota para el paciente</mat-label>
+              <textarea matInput rows="5" formControlName="nota"
+                        placeholder="Impresión diagnóstica, indicaciones y siguientes pasos"></textarea>
+              <mat-hint>El paciente verá esta nota en sus resultados.</mat-hint>
+              <mat-error>Escribe una nota</mat-error>
+            </mat-form-field>
+            <button mat-flat-button type="submit" class="mt" [disabled]="enviando()">Registrar revisión</button>
+          </form>
+        }
+      </section>
+
+      @if (!pendiente() && d.resumen.estado !== 'CERRADA') {
+        <section class="panel">
+          <h2><mat-icon>event</mat-icon> Agendar cita de seguimiento</h2>
+          <app-agendar-cita [pacienteId]="d.resumen.pacienteId" [evaluacionId]="d.resumen.id"
+                            [motivoInicial]="'Seguimiento: ' + (d.resumen.motivo || '')" />
+        </section>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+}

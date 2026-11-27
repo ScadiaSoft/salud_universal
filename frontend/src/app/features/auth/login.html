@@ -1,0 +1,68 @@
+<div class="auth">
+  <section class="auth-arte">
+    <div class="auth-marca"><mat-icon>health_and_safety</mat-icon> Salud Universal</div>
+    <div>
+      <h1>Atención médica que empieza<br />antes de la consulta.</h1>
+      <p>Cuéntale tus síntomas a nuestro asistente, un médico revisa tu caso y da seguimiento a tu evolución.</p>
+      <ul>
+        <li><mat-icon>forum</mat-icon> Pre-evaluación con inteligencia artificial</li>
+        <li><mat-icon>verified_user</mat-icon> Revisión por médicos con cédula profesional</li>
+        <li><mat-icon>timeline</mat-icon> Expediente y seguimiento en un solo lugar</li>
+      </ul>
+    </div>
+    <small>El asistente no sustituye una consulta médica. En una emergencia llama al 911.</small>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-caja">
+      <h2>Iniciar sesión</h2>
+      <p>Pacientes, médicos y jefes de departamento entran desde aquí.</p>
+
+      <form [formGroup]="form" (ngSubmit)="entrar()">
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" formControlName="correo" autocomplete="username" />
+          <mat-icon matPrefix>mail</mat-icon>
+          @if (form.controls.correo.hasError('email')) {
+            <mat-error>Escribe un correo válido</mat-error>
+          } @else if (form.controls.correo.hasError('required')) {
+            <mat-error>El correo es obligatorio</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="verPassword() ? 'text' : 'password'" formControlName="password"
+                 autocomplete="current-password" />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button mat-icon-button matSuffix type="button" (click)="verPassword.set(!verPassword())"
+                  [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>La contraseña es obligatoria</mat-error>
+          }
+        </mat-form-field>
+
+        @if (error()) {
+          <p class="error-form" role="alert">{{ error() }}</p>
+        }
+
+        <button mat-flat-button class="enviar" type="submit" [disabled]="enviando()">
+          @if (enviando()) { <mat-spinner diameter="20" /> } @else { Entrar }
+        </button>
+      </form>
+
+      <p class="mt suave">¿Eres paciente nuevo? <a routerLink="/registro">Crea tu cuenta</a></p>
+
+      @if (desarrollo) {
+        <div class="demo">
+          <strong>Cuentas de prueba (datos ficticios)</strong><br />
+          @for (c of cuentasDemo; track c.correo) {
+            <button mat-stroked-button type="button" (click)="usarDemo(c)">{{ c.texto }}</button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>

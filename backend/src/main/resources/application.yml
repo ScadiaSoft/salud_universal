@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: backend
+  datasource:
+    url: jdbc:postgresql://localhost:5433/salud_universal
+    username: salud
+    password: salud_dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+app:
+  jwt-secret: ${JWT_SECRET:solo-para-desarrollo-cambiar-por-una-cadena-larga-de-32+}
+  jwt-horas: 8
+  zona-horaria: America/Mexico_City
+  # Crea usuarios y datos ficticios de prueba si la base está vacía. Desactivar en producción.
+  seed-demo: ${SEED_DEMO:true}
+  cors-origenes:
+    - http://localhost:4200
+  ia:
+    # Sin clave, el asistente funciona con un motor de reglas local (útil para desarrollo).
+    api-key: ${ANTHROPIC_API_KEY:}
+    modelo: ${IA_MODELO:claude-sonnet-5-5}
+    url: https://api.anthropic.com

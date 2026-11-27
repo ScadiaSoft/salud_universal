@@ -1,0 +1,64 @@
+<div class="encabezado">
+  <div>
+    <h1>Asistente de salud</h1>
+    <p>Responde sus preguntas; al terminar, un médico revisará tu evaluación.</p>
+  </div>
+  @if (evaluacionId()) {
+    <button mat-flat-button (click)="finalizar()" [disabled]="!puedeFinalizar() || finalizando() || escribiendo()"
+            [matTooltip]="puedeFinalizar() ? '' : 'Responde algunas preguntas más para poder enviarla'">
+      <mat-icon>send</mat-icon> Finalizar evaluación
+    </button>
+  }
+</div>
+
+@if (alarmaActiva()) {
+  <div class="aviso peligro" style="margin-bottom: 12px">
+    <mat-icon>emergency</mat-icon>
+    <span><strong>Posible emergencia.</strong> Llama al 911 o acude a urgencias ahora. Tu evaluación quedó marcada como urgente.</span>
+  </div>
+}
+
+@if (cargando()) {
+  <div class="cargando"><mat-spinner diameter="40" /></div>
+} @else if (!evaluacionId()) {
+  <section class="panel vacio">
+    <mat-icon>forum</mat-icon>
+    <h2 style="justify-content: center">¿Cómo te sientes hoy?</h2>
+    <p>El asistente te hará algunas preguntas sobre tus síntomas para preparar tu evaluación.<br />
+      No sustituye una consulta médica.</p>
+    <button mat-flat-button class="mt" (click)="iniciar()"><mat-icon>play_arrow</mat-icon> Comenzar evaluación</button>
+    <p class="mt"><a routerLink="/paciente/resultados">Ver mis evaluaciones anteriores</a></p>
+  </section>
+} @else {
+  <section class="chat">
+    <div class="chat-mensajes" #contenedorMensajes aria-live="polite">
+      @for (m of mensajes(); track m.id) {
+        <div class="burbuja" [class.ia]="m.autor === 'IA'" [class.paciente]="m.autor === 'PACIENTE'"
+             [class.alarma]="alarmas().has(m.id)">
+          {{ m.contenido }}
+          <time>{{ m.creadoEn | date: 'HH:mm' }}</time>
+        </div>
+      }
+      @if (escribiendo()) {
+        <div class="escribiendo">El asistente está escribiendo…</div>
+      }
+      @if (mensajes().length === 1) {
+        <div class="etiquetas">
+          @for (s of sugerencias; track s) {
+            <button mat-stroked-button (click)="enviar(s)">{{ s }}</button>
+          }
+        </div>
+      }
+    </div>
+    <div class="chat-entrada">
+      <mat-form-field appearance="outline">
+        <textarea matInput [(ngModel)]="texto" (keydown)="alPresionarTecla($event)" rows="1"
+                  placeholder="Escribe tu respuesta…" maxlength="2000"
+                  [disabled]="finalizando()" aria-label="Mensaje para el asistente"></textarea>
+      </mat-form-field>
+      <button mat-fab (click)="enviar()" [disabled]="!texto.trim() || escribiendo() || finalizando()" aria-label="Enviar">
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
+  </section>
+}
