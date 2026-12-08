@@ -34,15 +34,24 @@ frontend/           pantallas en Angular
 
 ### 1. Backend (Python)
 
-Requisitos: Python 3.10 o superior (Anaconda ya incluye Spyder).
+Requisitos: Python 3.10 o superior instalado en Windows (python.org). El Python interno de Spyder no sirve para instalar paquetes.
 
-```bash
-cd backend
-pip install -r requirements.txt
+**Preparación, una sola vez, en cmd** (Windows + R → `cmd`; no en la consola de Spyder):
+
+```bat
+cd C:\salud_universal\backend
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt spyder-kernels
+python -m pytest
 ```
 
-**Desde Spyder:** abre `backend/main.py` y presiona **F5**. Para detenerlo, reinicia el kernel de la consola.
-**Desde una terminal:** `python main.py`
+`pytest` debe terminar con `12 passed`.
+
+**Conectar Spyder al entorno:** Herramientas → Preferencias → Intérprete de Python → *Intérprete seleccionado* → `C:\salud_universal\backend\.venv\Scripts\python.exe`. Aplicar y reiniciar el kernel; la barra inferior debe decir `.venv`.
+
+**Correr la API:** abre `backend/main.py` en Spyder y presiona **F5**. Para detenerla, reinicia el kernel de la consola.
+También desde cmd con el entorno activado: `python main.py`.
 
 La API queda en http://localhost:8080 y su documentación interactiva en **http://localhost:8080/docs**, donde se puede probar cada endpoint.
 

@@ -1,17 +1,23 @@
-"""
+r"""
 SALUD UNIVERSAL — API en Python
 ================================
 
-Cómo correrlo desde Spyder:
-  1. Abre la carpeta `backend` como directorio de trabajo.
-  2. Instala las dependencias una sola vez (en la consola de Spyder o en Anaconda Prompt):
-         pip install -r requirements.txt
-  3. Abre este archivo y presiona F5 (Run).
-  4. La API queda en http://localhost:8080 y su documentación interactiva en http://localhost:8080/docs
+Preparación (una sola vez, en cmd de Windows, NO en la consola de Spyder):
+    cd C:\salud_universal\backend
+    py -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt spyder-kernels
+
+Conectar Spyder al entorno:
+    Herramientas > Preferencias > Intérprete de Python > Intérprete seleccionado:
+    C:\salud_universal\backend\.venv\Scripts\python.exe   (luego reinicia el kernel)
+
+Correr la API: abre este archivo en Spyder y presiona F5.
+La API queda en http://localhost:8080 y su documentación en http://localhost:8080/docs
 
 Para detenerla: reinicia el kernel de la consola (Consoles > Restart kernel) o cierra la consola.
 
-También se puede correr desde una terminal:  python main.py
+También se puede correr desde cmd con el entorno activado:  python main.py
 """
 import asyncio
 import os
